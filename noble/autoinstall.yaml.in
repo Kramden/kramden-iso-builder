@@ -45,13 +45,19 @@ snaps:
   channel: stable
 - name: core24
   channel: stable
+- name: core26
+  channel: stable
 - name: gnome-3-38-2004
   channel: stable/ubuntu-24.04
 - name: gnome-42-2204
   channel: stable/ubuntu-24.04
 - name: gnome-46-2404
   channel: stable/ubuntu-24.04
+- name: gnome-2604
+  channel: stable/ubuntu-24.04
 - name: mesa-2404
+  channel: stable/ubuntu-24.04
+- name: mesa-2604
   channel: stable/ubuntu-24.04
 - name: frogsquash
   channel: stable
