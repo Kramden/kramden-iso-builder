@@ -60,7 +60,7 @@ echo "Creating $out"
 echo "Creating base image"
 livefs-edit $in out/base.iso --action-yaml kramden.yaml
 echo "Adding local debs to pool"
-livefs-edit out/base.iso out/kramden.iso --add-debs-to-pool debs/*.deb --install-debs debs/kramden-overrides*deb
+livefs-edit out/base.iso out/kramden.iso --install-debs debs/kramden-overrides*deb
 echo "Copying in autoinstall.yaml"
 livefs-edit out/kramden.iso out/kramden2.iso --cp $PWD/autoinstall.yaml new/iso/autoinstall.yaml
 rm -f out/kramden.iso
