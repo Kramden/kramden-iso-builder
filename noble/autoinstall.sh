@@ -41,17 +41,48 @@ ovmf_vars="${target}.OVMF_VARS.fd"
 cp "$ovmf_vars_template" "$ovmf_vars"
 
 echo "Automated install starting... please wait"
+# A failed autoinstall never reaches late-commands (and its poweroff), so the
+# VM would sit idle until the CI step timeout. Run qemu in the background,
+# mirror its serial output to a log, and kill it as soon as subiquity reports
+# an install failure so the build fails fast.
+install_log=$(mktemp)
 qemu-system-x86_64 \
             -enable-kvm \
             -m 8G \
             -cpu host \
             -smp 8 \
+            -no-reboot \
             -drive if=pflash,format=raw,unit=0,file=$ovmf_code,readonly=on \
             -drive if=pflash,format=raw,unit=1,file=$ovmf_vars \
             -hda $target \
             -cdrom $source \
             -boot d \
-            -nographic # Run in headless mode for CI
+            -nographic > >(tee "$install_log") &
+qemu_pid=$!
+
+install_failed=0
+while kill -0 "$qemu_pid" 2>/dev/null; do
+        if grep -qE 'ErrorReporter/[^ ]*install_fail|ApplicationState\.ERROR' "$install_log"; then
+                # Give the journal a moment to flush the failure details.
+                sleep 10
+                echo "Installer reported a failure, aborting build VM" >&2
+                kill "$qemu_pid" 2>/dev/null || true
+                install_failed=1
+                break
+        fi
+        sleep 5
+done
+qemu_rc=0
+wait "$qemu_pid" || qemu_rc=$?
+rm -f "$install_log"
+if [ "$install_failed" -ne 0 ]; then
+        echo "Automated install of $target failed" >&2
+        exit 1
+fi
+if [ "$qemu_rc" -ne 0 ]; then
+        echo "qemu exited with status $qemu_rc during install" >&2
+        exit "$qemu_rc"
+fi
 echo "Automated install $target complete, booting once to prime... please wait"
 
 qemu-system-x86_64 \

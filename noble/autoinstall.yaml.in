@@ -18,7 +18,7 @@ keyboard:
   variant: ''
 locale: en_US.UTF-8
 refresh-installer:
-  update: false
+  update: true
   channel: stable/ubuntu-24.04
 source:
   id: ubuntu-desktop-minimal
