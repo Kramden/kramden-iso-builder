@@ -98,7 +98,7 @@ jobs:
           # already uploaded) ISO so the installer log shows up in the job log.
           tmpdir=$(mktemp -d)
           xorriso -indev "$ISO" -osirrox on -extract boot/grub/grub.cfg "$tmpdir/grub.cfg"
-          sed -i 's/ autoinstall/ autoinstall console=tty0 console=ttyS0,115200/' "$tmpdir/grub.cfg"
+          sed -i 's/ autoinstall/ autoinstall console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=debug/' "$tmpdir/grub.cfg"
           grep -n "ttyS0" "$tmpdir/grub.cfg"
           sudo xorriso -indev "$ISO" -outdev "$ISO.new" -boot_image any replay -update "$tmpdir/grub.cfg" boot/grub/grub.cfg -commit
           sudo mv "$ISO.new" "$ISO"
